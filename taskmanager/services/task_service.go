@@ -2,46 +2,49 @@ package services
 
 import (
 	"taskmanager/models"
-	"taskmanager/repositories"
 )
 
-type TaskService interface {
-	CreateTask(task *models.Task) error
-	GetTask(id uint, userID uint) (*models.Task, error)
-	GetAllTasksByUser(userID uint) ([]models.Task, error)
-	UpdateTask(id uint, userID uint, updates *models.Task) error
-	DeleteTask(id uint, userID uint) error
-	GetPendingTasks() ([]models.Task, error)
+type TaskService struct {
+	taskRepo TaskRepository
 }
 
-type taskService struct {
-	taskRepo repositories.TaskRepository
+type TaskRepository interface {
+	Create(task *models.Task) error
+	FindByID(id uint, userID uint) (*models.Task, error)
+	FindAllByUserID(userID uint) ([]models.Task, error)
+	Update(id uint, userID uint, updates *models.Task) error
+	Delete(id uint, userID uint) error
+	FindPendingTasks() ([]models.Task, error)
 }
 
-func NewTaskService(taskRepo repositories.TaskRepository) TaskService {
-	return &taskService{taskRepo: taskRepo}
+func NewTaskService(repo TaskRepository) *TaskService {
+	service := TaskService{
+		taskRepo: repo,
+	}
+
+	return &service
 }
 
-func (s *taskService) CreateTask(task *models.Task) error {
+func (s *TaskService) CreateTask(task *models.Task) error {
 	return s.taskRepo.Create(task)
 }
 
-func (s *taskService) GetTask(id uint, userID uint) (*models.Task, error) {
+func (s *TaskService) GetTask(id uint, userID uint) (*models.Task, error) {
 	return s.taskRepo.FindByID(id, userID)
 }
 
-func (s *taskService) GetAllTasksByUser(userID uint) ([]models.Task, error) {
+func (s *TaskService) GetAllTasksByUser(userID uint) ([]models.Task, error) {
 	return s.taskRepo.FindAllByUserID(userID)
 }
 
-func (s *taskService) UpdateTask(id uint, userID uint, updates *models.Task) error {
+func (s *TaskService) UpdateTask(id uint, userID uint, updates *models.Task) error {
 	return s.taskRepo.Update(id, userID, updates)
 }
 
-func (s *taskService) DeleteTask(id uint, userID uint) error {
+func (s *TaskService) DeleteTask(id uint, userID uint) error {
 	return s.taskRepo.Delete(id, userID)
 }
 
-func (s *taskService) GetPendingTasks() ([]models.Task, error) {
+func (s *TaskService) GetPendingTasks() ([]models.Task, error) {
 	return s.taskRepo.FindPendingTasks()
 }

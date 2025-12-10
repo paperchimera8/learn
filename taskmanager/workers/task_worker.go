@@ -4,18 +4,18 @@ import (
 	"fmt"
 	"strconv"
 	"sync"
+	"taskmanager/handlers"
 	"taskmanager/models"
-	"taskmanager/services"
 	"taskmanager/websocket"
 	"time"
 )
 
 type TaskWorker struct {
-	taskService services.TaskService
+	taskService handlers.TaskService
 	workerCount int
 }
 
-func NewTaskWorker(taskService services.TaskService, workerCount int) *TaskWorker {
+func NewTaskWorker(taskService handlers.TaskService, workerCount int) *TaskWorker {
 	return &TaskWorker{
 		taskService: taskService,
 		workerCount: workerCount,
@@ -53,7 +53,7 @@ func (tw *TaskWorker) worker(id int, tasks <-chan *models.Task, wg *sync.WaitGro
 			fmt.Printf("Ошибка обновления задачи #%d: %v\n", task.ID, err)
 		} else {
 			fmt.Printf("Воркер %d завершил задачу #%d\n", id, task.ID)
-			
+
 			// Отправляем уведомление через WebSocket
 			websocket.WorkerUpdateTask(
 				strconv.FormatUint(uint64(task.UserID), 10),

@@ -5,21 +5,15 @@ import (
 	"taskmanager/models"
 )
 
-type TaskRepository interface {
-	Create(task *models.Task) error
-	FindByID(id uint, userID uint) (*models.Task, error)
-	FindAllByUserID(userID uint) ([]models.Task, error)
-	Update(id uint, userID uint, updates *models.Task) error
-	Delete(id uint, userID uint) error
-	FindPendingTasks() ([]models.Task, error)
-}
-
 type taskRepository struct {
 	db *sql.DB
 }
 
-func NewTaskRepository(db *sql.DB) TaskRepository {
-	return &taskRepository{db: db}
+func NewTaskRepository(db *sql.DB) *taskRepository {
+	repo := taskRepository{
+		db: db,
+	}
+	return &repo
 }
 
 func (r *taskRepository) Create(task *models.Task) error {

@@ -5,14 +5,18 @@ import (
 	"log"
 	"net/http"
 	"taskmanager/models"
-	"taskmanager/services"
 )
 
 type AuthHandler struct {
-	authService services.AuthService
+	authService AuthService
 }
 
-func NewAuthHandler(authService services.AuthService) *AuthHandler {
+type AuthService interface {
+	Register(username, password string) error
+	Login(username, password string) (string, error)
+}
+
+func NewAuthHandler(authService AuthService) *AuthHandler {
 	return &AuthHandler{authService: authService}
 }
 
@@ -22,16 +26,11 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("📝 Попытка регистрации пользователя: %s\n", req.Username)
-
 	if err := h.authService.Register(req.Username, req.Password); err != nil {
-		log.Printf("❌ Ошибка регистрации: %v\n", err)
+		log.Printf("Ошибка регистрации: %v\n", err)
 		http.Error(w, "Registration failed: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-
-	log.Printf("✅ Пользователь %s успешно зарегистрирован\n", req.Username)
-	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]string{"message": "User registered"})
 }
 

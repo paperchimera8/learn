@@ -7,15 +7,23 @@ import (
 	"strconv"
 	"strings"
 	"taskmanager/models"
-	"taskmanager/services"
 )
 
 type TaskHandler struct {
-	taskService services.TaskService
+	taskService TaskService
 }
 
-func NewTaskHandler(taskService services.TaskService) *TaskHandler {
-	return &TaskHandler{taskService: taskService}
+type TaskService interface {
+	CreateTask(task *models.Task) error
+	GetTask(id uint, userID uint) (*models.Task, error)
+	GetAllTasksByUser(userID uint) ([]models.Task, error)
+	UpdateTask(id uint, userID uint, updates *models.Task) error
+	DeleteTask(id uint, userID uint) error
+	GetPendingTasks() ([]models.Task, error)
+}
+
+func NewTaskHandler(ts TaskService) *TaskHandler {
+	return &TaskHandler{taskService: ts}
 }
 
 func (h *TaskHandler) HandleTasks(w http.ResponseWriter, r *http.Request) {
@@ -63,13 +71,15 @@ func (h *TaskHandler) handleGet(w http.ResponseWriter, r *http.Request, userID u
 
 func (h *TaskHandler) handlePost(w http.ResponseWriter, r *http.Request, userID uint) {
 	var task models.Task
-	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
+	err := json.NewDecoder(r.Body).Decode(&task)
+	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	task.UserID = userID
-	if err := h.taskService.CreateTask(&task); err != nil {
+	err = h.taskService.CreateTask(&task)
+	if err != nil {
 		http.Error(w, "Error creating task", http.StatusInternalServerError)
 		return
 	}
