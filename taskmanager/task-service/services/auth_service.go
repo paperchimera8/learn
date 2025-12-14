@@ -2,8 +2,8 @@ package services
 
 import (
 	"errors"
-	"taskmanager/models"
-	"taskmanager/repositories"
+	"task-service/models"
+	"task-service/repositories"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"

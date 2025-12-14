@@ -4,20 +4,23 @@ import (
 	"fmt"
 	"strconv"
 	"sync"
-	"taskmanager/models"
-	"taskmanager/services"
-	"taskmanager/websocket"
 	"time"
+
+	"task-service/grpc/servers"
+	"task-service/models"
+	"task-service/services"
 )
 
 type TaskWorker struct {
-	taskService services.TaskService
+	taskService *services.TaskService
+	notifClient *servers.NotificationClient
 	workerCount int
 }
 
-func NewTaskWorker(taskService services.TaskService, workerCount int) *TaskWorker {
+func NewTaskWorker(taskService *services.TaskService, notifClient *servers.NotificationClient, workerCount int) *TaskWorker {
 	return &TaskWorker{
 		taskService: taskService,
+		notifClient: notifClient,
 		workerCount: workerCount,
 	}
 }
@@ -49,17 +52,24 @@ func (tw *TaskWorker) worker(id int, tasks <-chan *models.Task, wg *sync.WaitGro
 		// Обновляем статус задачи в БД
 		task.Status = "completed"
 		err := tw.taskService.UpdateTask(task.ID, task.UserID, task)
+
 		if err != nil {
 			fmt.Printf("Ошибка обновления задачи #%d: %v\n", task.ID, err)
 		} else {
 			fmt.Printf("Воркер %d завершил задачу #%d\n", id, task.ID)
-			
-			// Отправляем уведомление через WebSocket
-			websocket.WorkerUpdateTask(
-				strconv.FormatUint(uint64(task.UserID), 10),
-				int(task.ID),
-				"completed",
-			)
+
+			// Отправляем уведомление через gRPC -> Notification Service
+			if tw.notifClient != nil {
+				err := tw.notifClient.SendTaskUpdate(
+					strconv.FormatUint(uint64(task.UserID), 10),
+					int(task.ID),
+					"completed",
+					100,
+				)
+				if err != nil {
+					fmt.Printf("⚠️  Не удалось отправить уведомление: %v\n", err)
+				}
+			}
 		}
 	}
 }

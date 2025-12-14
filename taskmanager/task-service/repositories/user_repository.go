@@ -2,7 +2,7 @@ package repositories
 
 import (
 	"database/sql"
-	"taskmanager/models"
+	"task-service/models"
 )
 
 type UserRepository interface {

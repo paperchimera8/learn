@@ -124,7 +124,7 @@
                 return;
             }
 
-            const wsUrl = `ws://localhost:8080/ws?user_id=${userId}`;
+            const wsUrl = `ws://localhost:8081/ws?user_id=${userId}`;
             addMessage(`Подключение к ${wsUrl}...`, 'sent');
 
             ws = new WebSocket(wsUrl);

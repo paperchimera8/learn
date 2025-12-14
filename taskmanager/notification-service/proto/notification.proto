@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package notification;
+option go_package = "./proto/pb";
+
+service NotificationService {
+  rpc ReceiveTaskUpdate(TaskUpdateRequest) returns (TaskUpdateResponse);
+}
+
+message TaskUpdateRequest {
+  string user_id = 1;
+  int32 task_id = 2;
+  string status = 3;
+  int32 progress = 4;
+}
+
+message TaskUpdateResponse {
+  bool success = 1;
+  string message = 2;
+}
