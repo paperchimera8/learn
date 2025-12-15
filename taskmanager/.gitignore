@@ -1,5 +1,7 @@
 # Binaries
 taskmanager
+task-service/task-service
+notification-service/notification-service
 *.exe
 *.dll
 *.so
