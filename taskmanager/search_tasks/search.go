@@ -3,8 +3,8 @@ package searchtasks
 import (
 	"encoding/json"
 	"net/http"
-	"taskmanager/models"
-	"taskmanager/pkg/db"
+	"task-service/models"
+	"task-service/pkg/db"
 )
 
 func Search(w http.ResponseWriter, r *http.Request) {

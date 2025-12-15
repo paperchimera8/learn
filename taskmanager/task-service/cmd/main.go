@@ -15,11 +15,14 @@ import (
 	"task-service/services"
 	"task-service/workers"
 
+	searchtasks "taskmanager/search_tasks"
+
 	// Два разных gRPC
 	pbTask "task-service/grpc/pb"
 	grpcServers "task-service/grpc/servers"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 )
 
 func main() {
@@ -65,6 +68,7 @@ func main() {
 
 		grpcServer := grpc.NewServer()
 		pbTask.RegisterTaskServiceServer(grpcServer, grpcServers.NewTaskGRPCServer(taskService))
+		reflection.Register(grpcServer) // Включаем gRPC reflection для grpcurl
 
 		fmt.Println("🚀 gRPC Task API запущен на порту 50052")
 		if err := grpcServer.Serve(lis); err != nil {
@@ -87,6 +91,7 @@ func main() {
 	http.HandleFunc("/register", authHandler.Register)
 	http.HandleFunc("/login", authHandler.Login)
 	http.Handle("/tasks/", middleware.AuthMiddleware(http.HandlerFunc(taskHandler.HandleTasks)))
+	http.HandleFunc("/search", searchtasks.Search) // Полнотекстовый поиск
 	http.Handle("/metrics", metricsHandler.PrometheusHandler())
 	http.HandleFunc("/metrics/json", metricsHandler.JSONHandler)
 

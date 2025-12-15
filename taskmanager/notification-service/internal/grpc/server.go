@@ -8,7 +8,7 @@ import (
 	"time"
 
 	pb "notification-service/pb"
-	"notification-service/websocket"
+	"notification-service/internal/websocket"
 )
 
 type NotificationServer struct {

@@ -6,9 +6,9 @@ import (
 	"net"
 	"net/http"
 
-	grpcserver "notification-service/grpc"
+	grpcserver "notification-service/internal/grpc"
+	"notification-service/internal/websocket"
 	pb "notification-service/pb"
-	"notification-service/websocket"
 
 	"google.golang.org/grpc"
 )

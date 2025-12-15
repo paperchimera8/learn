@@ -3,7 +3,7 @@ package cache
 import (
 	"context"
 	"encoding/json"
-	"taskmanager/models"
+	"task-service/models"
 	"time"
 
 	"github.com/redis/go-redis/v9"
